@@ -35,6 +35,7 @@
   .caption { color: #98989d; font-size: 14px; margin: 10px 0 0; }
   .caption b { color: #e8e8ed; font-weight: 600; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row[hidden] { display: none; }
   .readout { margin: 14px 0 0; font: 13px/1.6 ui-monospace, monospace;
              color: #98989d; white-space: pre-wrap; }
 </style>
@@ -63,14 +64,9 @@ Needs <code>Spatial Video Rendering</code> in Feature Flags.</p>
 <h2>Camera — declared</h2>
 <div class="row" id="aims"></div>
 
-<h2>Camera — relative</h2>
-<div class="row" id="nudges"></div>
-
 <h2>Camera — live</h2>
 <div class="row" id="lives"></div>
 
-<p class="caption"><b>Drag</b> to look around, <b>scroll</b> to zoom. Neither touches the
-attributes, so the live values diverge from the <code>default</code> ones.</p>
 <p class="readout" id="readout"></p>
 
 <script>
@@ -134,22 +130,9 @@ const CAMERA = [
 const AIMS = [
   { label: "Forward", values: { defaultYaw: 0, defaultPitch: 0 } },
   { label: "Left", values: { defaultYaw: -90, defaultPitch: 0 } },
-  { label: "Right", values: { defaultYaw: 90, defaultPitch: 0 } },
   { label: "Behind", values: { defaultYaw: 180, defaultPitch: 0 } },
-  { label: "Up", values: { defaultPitch: -45 } },
-  { label: "Down", values: { defaultPitch: 45 } },
   { label: "Zoom in", values: { defaultFieldOfView: 40 } },
-  { label: "Zoom out", values: { defaultFieldOfView: 100 } },
   { label: "Reset", values: { defaultYaw: 0, defaultPitch: 0, defaultFieldOfView: 80 } },
-];
-
-const NUDGES = [
-  { label: "Turn left 90°", values: v => ({ defaultYaw: v.yaw - 90 }) },
-  { label: "Turn right 90°", values: v => ({ defaultYaw: v.yaw + 90 }) },
-  { label: "Tilt up 30°", values: v => ({ defaultPitch: v.pitch - 30 }) },
-  { label: "Tilt down 30°", values: v => ({ defaultPitch: v.pitch + 30 }) },
-  { label: "Zoom in 10°", values: v => ({ defaultFieldOfView: v.fieldOfView - 10 }) },
-  { label: "Zoom out 10°", values: v => ({ defaultFieldOfView: v.fieldOfView + 10 }) },
 ];
 
 const LIVES = [
@@ -214,6 +197,7 @@ function play(src, projection, text) {
   v.addEventListener("cameramoved", report);
   mount.appendChild(v);
   video = v;
+  window.v = v;
   report();
 }
 
@@ -242,7 +226,6 @@ function addButtons(container, entries) {
 }
 
 addButtons(document.getElementById("aims"), AIMS);
-addButtons(document.getElementById("nudges"), NUDGES);
 addButtons(document.getElementById("lives"), LIVES);
 
 document.getElementById("fsElement").addEventListener("click", () => mount.requestFullscreen());
