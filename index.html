@@ -12,19 +12,13 @@
     font: 15px/1.5 -apple-system, system-ui, sans-serif;
   }
   h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: #98989d; margin: 0 0 24px; }
-  .panel {
-    background: #2c2c2e; border: 1px solid rgba(255,255,255,.1);
-    border-radius: 12px; padding: 16px 18px; margin-bottom: 20px;
-  }
-  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .5px;
-              color: #98989d; margin: 0 0 10px; }
+  .sub { color: #98989d; margin: 0 0 20px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px;
+       color: #98989d; margin: 24px 0 8px; }
   code { background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 4px;
          font: 13px ui-monospace, monospace; }
-  ol, ul { margin: 8px 0; padding-left: 22px; }
-  li { margin: 4px 0; }
   #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  button {
+  button, select {
     background: #2c2c2e; color: #fff; border: 1px solid rgba(255,255,255,.15);
     border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer;
   }
@@ -38,75 +32,46 @@
   #mount:fullscreen video, #mount:-webkit-full-screen video {
           width: 100%; height: 100%; max-width: none;
           aspect-ratio: auto; border-radius: 0; }
-  .expect { color: #98989d; font-size: 14px; margin: 10px 0 0; }
-  .expect b { color: #e8e8ed; font-weight: 600; }
-  .stale { background: #4a2c00; border: 1px solid #a86b00; color: #ffd9a0;
-           border-radius: 10px; padding: 12px 14px; margin: 0 0 16px;
-           font-size: 14px; line-height: 1.45; }
-  .stale code { color: #fff; }
-  .controls { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
-  .controls label { display: flex; flex-direction: column; gap: 5px;
-                    font-size: 13px; color: #98989d; }
-  select { background: #3a3a3c; color: #fff; border: 1px solid rgba(255,255,255,.15);
-           border-radius: 8px; padding: 7px 10px; font: inherit; }
-  .readout { margin: 12px 0 0; font: 13px ui-monospace, monospace; color: #98989d;
-             white-space: pre-wrap; }
+  .caption { color: #98989d; font-size: 14px; margin: 10px 0 0; }
+  .caption b { color: #e8e8ed; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .readout { margin: 14px 0 0; font: 13px/1.6 ui-monospace, monospace;
+             color: #98989d; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 
 <h1>Spatial Video Rendering</h1>
-<p class="sub">Projected video (360°, 180°, wide-FOV) in WebKit's media controls.</p>
-
-<div class="stale" id="buildWarning" hidden></div>
-
-<div class="panel" id="setup">
-  <h2>Before you start</h2>
-  <p class="expect">Enable <code>Spatial Video Rendering</code> in Feature Flags — it is off by
-  default — then reload.</p>
-</div>
+<p class="sub">Projected video (360°, 180°, wide-FOV) in WebKit's media controls.
+Needs <code>Spatial Video Rendering</code> in Feature Flags.</p>
 
 <div id="tabs"></div>
-<div class="panel" id="declared" hidden>
-  <h2>Declared projection</h2>
-  <p class="expect">A 360° clip with <b>no projection metadata</b>, so only
-  <code>projection</code> can make it a sphere. On <code>auto</code> it plays flat.</p>
-  <div class="controls">
-    <label>Value
-      <select id="projectionSelect"></select>
-    </label>
-  </div>
-</div>
-<div id="mount"></div>
-<div id="fullscreenButtons" style="display:flex;gap:8px;margin-top:10px">
-  <button id="fsElement">Element fullscreen (wrapper)</button>
-  <button id="fsNative">Native fullscreen (video)</button>
-</div>
-<p class="expect">Element fullscreen calls <code>requestFullscreen()</code> on the wrapper, not the
-<code>&lt;video&gt;</code> &mdash; on iOS <code>HTMLVideoElement</code> overrides
-<code>requestFullscreen()</code> and routes it to native, so a wrapper is the only way in. The video
-never enters video-fullscreen mode, so the projection keeps rendering. Native fullscreen hands the
-video to AVKit and the projection is lost.</p>
-<p class="expect" id="expect"></p>
 
-<div class="panel">
-  <h2>Camera</h2>
-  <p class="expect">Absolute: each writes <code>defaultYaw</code>, <code>defaultPitch</code> or
-  <code>defaultFieldOfView</code>. Pressing one twice does nothing the second time.</p>
-  <div class="controls" id="aims"></div>
-  <p class="expect">Relative to the current view, via
-  <code>video.defaultYaw = video.yaw - 90</code>. Drag first, then press one.</p>
-  <div class="controls" id="nudges"></div>
-  <p class="expect">Live: each writes <code>yaw</code>, <code>pitch</code> or
-  <code>fieldOfView</code> &mdash; the camera as it is now. The view should move, the
-  <code>default</code> values and the markup should <b>not</b> change, and the
-  <code>cameramoved</code> line below should report the new view a frame later.</p>
-  <div class="controls" id="lives"></div>
-  <p class="expect"><b>Drag</b> to look around, <b>scroll</b> to zoom. Neither touches the
-  attributes, so the live values diverge from the <code>default</code> ones, lagging a write by
-  one frame.</p>
-  <p class="readout" id="readout"></p>
+<div id="declared" class="row" hidden>
+  <code>projection</code>
+  <select id="projectionSelect"></select>
 </div>
+
+<div id="mount"></div>
+<p class="caption" id="caption"></p>
+
+<div class="row" style="margin-top:12px">
+  <button id="fsElement">Element fullscreen</button>
+  <button id="fsNative">Native fullscreen</button>
+</div>
+
+<h2>Camera — declared</h2>
+<div class="row" id="aims"></div>
+
+<h2>Camera — relative</h2>
+<div class="row" id="nudges"></div>
+
+<h2>Camera — live</h2>
+<div class="row" id="lives"></div>
+
+<p class="caption"><b>Drag</b> to look around, <b>scroll</b> to zoom. Neither touches the
+attributes, so the live values diverge from the <code>default</code> ones.</p>
+<p class="readout" id="readout"></p>
 
 <script>
 const APPLE_SAMPLES = "https://devstreaming-cdn.apple.com/videos/streaming/examples/immersive-media/";
@@ -127,78 +92,38 @@ const CLIPS = [
   {
     label: "360°",
     src: APPLE_SAMPLES + "360Lighthouse/mvp.m3u8",
-    expect: "Equirectangular, from the clip's APMP metadata. Drag to look anywhere."
+    caption: "Equirectangular, from the clip's APMP metadata. Drag to look anywhere."
   },
   {
     label: "180°",
     src: APPLE_SAMPLES + "180Lighthouse/mvp.m3u8",
-    expect: "Half-equirectangular, from metadata. Drag; the view stops at the edge of the hemisphere."
+    caption: "Half-equirectangular, from metadata."
   },
   {
     label: "Wide FOV",
     src: APPLE_SAMPLES + "wfovCausewayWalk/mvp.m3u8",
-    expect: "Parametric wide-FOV, from metadata. Drag to pan within the frame."
+    caption: "Parametric wide-FOV, from metadata."
   },
   {
     label: "EAC",
     src: "assets/eac360-nometadata.mp4",
     projection: "equiangular-cubemap",
-    expect: "Six cube faces in a 3×2 grid, 1152×768 so each is square. No metadata path exists, so <code>projection=\"equiangular-cubemap\"</code> is the only way in. Same source as Declared — it should match that tab on <code>equirectangular</code>."
+    caption: "Six cube faces in a 3×2 grid. No metadata path exists, so the attribute is the only way in."
   },
   {
     label: "EAC 16:9",
     src: "assets/eac360-16x9-nometadata.mp4",
     projection: "equiangular-cubemap",
-    expect: "The same cubemap at 1920×1080, so tiles are 640×540 rather than square. Should be indistinguishable from the EAC tab."
+    caption: "The same cubemap at 1920×1080, so tiles are not square. Should match the EAC tab."
   },
   {
     label: "Rectilinear",
     src: APPLE_SAMPLES + "360Lighthouse/mvp.m3u8",
     projection: "rectilinear",
-    expect: "The same clip as the 360° tab, which declares equirectangular metadata, but <code>projection=\"rectilinear\"</code> presents it flat. The keyword overrides the file, and dragging does nothing because there is no renderer. A build that predates the keyword set treats <code>rectilinear</code> as unrecognized, so it falls back to the metadata and this tab looks exactly like the 360° one."
+    caption: "The 360° clip presented flat. The keyword overrides the file's metadata."
   },
   { label: "Declared", declared: true },
 ];
-
-const mount = document.getElementById("mount");
-const tabs = document.getElementById("tabs");
-const expect = document.getElementById("expect");
-const declaredPanel = document.getElementById("declared");
-const projectionSelect = document.getElementById("projectionSelect");
-const readout = document.getElementById("readout");
-const buildWarning = document.getElementById("buildWarning");
-
-function checkBuild()
-{
-  const proto = HTMLVideoElement.prototype;
-  if (!("projection" in proto))
-    return;
-
-  let problem = null;
-  if (!("defaultFieldOfView" in proto))
-    problem = "This build predates the <code>defaultYaw</code> / <code>defaultPitch</code> / <code>defaultFieldOfView</code> rename, so the camera buttons do nothing.";
-  else {
-    const probe = document.createElement("video");
-    probe.defaultYaw = 1;
-    if (probe.hasAttribute("x-webkit-yaw"))
-      problem = "This build still uses the <code>x-webkit-</code> attribute prefix, so the projection selector does nothing.";
-    else {
-      probe.yaw = 42;
-      if (probe.yaw !== 42)
-        problem = "This build's live camera attributes are read-only, so the <b>Live</b> buttons do nothing.";
-      else if (typeof window.CameraMovedEvent !== "function")
-        problem = "This build has no <code>CameraMovedEvent</code>, so the readout cannot show the event's own values.";
-      else if (!("oncameramoved" in proto))
-        problem = "This build has no <code>oncameramoved</code>, and still fires <code>webkitcameramoved</code>.";
-    }
-  }
-
-  if (!problem)
-    return;
-  buildWarning.innerHTML = "<b>Build mismatch.</b> " + problem;
-  buildWarning.hidden = false;
-}
-checkBuild();
 
 const CAMERA = [
   { live: "yaw", declared: "defaultYaw", attribute: "yaw" },
@@ -207,14 +132,14 @@ const CAMERA = [
 ];
 
 const AIMS = [
-  { label: "Face forward", values: { defaultYaw: 0, defaultPitch: 0 } },
-  { label: "Face left (yaw −90°)", values: { defaultYaw: -90, defaultPitch: 0 } },
-  { label: "Face right (yaw 90°)", values: { defaultYaw: 90, defaultPitch: 0 } },
-  { label: "Face behind (yaw 180°)", values: { defaultYaw: 180, defaultPitch: 0 } },
-  { label: "Face up (pitch −45°)", values: { defaultPitch: -45 } },
-  { label: "Face down (pitch 45°)", values: { defaultPitch: 45 } },
-  { label: "Zoom in (40°)", values: { defaultFieldOfView: 40 } },
-  { label: "Zoom out (100°)", values: { defaultFieldOfView: 100 } },
+  { label: "Forward", values: { defaultYaw: 0, defaultPitch: 0 } },
+  { label: "Left", values: { defaultYaw: -90, defaultPitch: 0 } },
+  { label: "Right", values: { defaultYaw: 90, defaultPitch: 0 } },
+  { label: "Behind", values: { defaultYaw: 180, defaultPitch: 0 } },
+  { label: "Up", values: { defaultPitch: -45 } },
+  { label: "Down", values: { defaultPitch: 45 } },
+  { label: "Zoom in", values: { defaultFieldOfView: 40 } },
+  { label: "Zoom out", values: { defaultFieldOfView: 100 } },
   { label: "Reset", values: { defaultYaw: 0, defaultPitch: 0, defaultFieldOfView: 80 } },
 ];
 
@@ -228,13 +153,20 @@ const NUDGES = [
 ];
 
 const LIVES = [
-  { label: "Look left (yaw −90°)", values: { yaw: -90 } },
-  { label: "Look right (yaw 90°)", values: { yaw: 90 } },
-  { label: "Look up (pitch −45°)", values: { pitch: -45 } },
-  { label: "Zoom in (40°)", values: { fieldOfView: 40 } },
+  { label: "Look left", values: { yaw: -90 } },
+  { label: "Look right", values: { yaw: 90 } },
+  { label: "Look up", values: { pitch: -45 } },
+  { label: "Zoom in", values: { fieldOfView: 40 } },
   { label: "Turn right 90° from here", values: v => ({ yaw: v.yaw + 90 }) },
   { label: "Out of bounds (pitch 400°)", values: { pitch: 400 } },
 ];
+
+const mount = document.getElementById("mount");
+const tabs = document.getElementById("tabs");
+const caption = document.getElementById("caption");
+const declaredRow = document.getElementById("declared");
+const projectionSelect = document.getElementById("projectionSelect");
+const readout = document.getElementById("readout");
 
 let video = null;
 
@@ -253,6 +185,10 @@ function aim(values) {
   report();
 }
 
+function formatLive(value) {
+  return typeof value === "number" ? value.toFixed(1) : String(value);
+}
+
 function report(event) {
   if (!video) {
     readout.textContent = "";
@@ -266,14 +202,8 @@ function report(event) {
   readout.textContent = lines.join("\n");
 }
 
-function formatLive(value) {
-  return typeof value === "number" ? value.toFixed(1) : String(value);
-}
-
-
-
-function play(src, projection, expectation) {
-  expect.innerHTML = "<b>Expected:</b> " + expectation;
+function play(src, projection, text) {
+  caption.innerHTML = text;
   mount.textContent = "";
   const v = document.createElement("video");
   if (projection)
@@ -293,53 +223,40 @@ function playDeclared() {
   play(DECLARED_SOURCE, value, `<code>projection="${value}"</code> — ${note}`);
 }
 
+function select(clip, btn) {
+  [...tabs.children].forEach(b => b.classList.toggle("sel", b === btn));
+  declaredRow.hidden = !clip.declared;
+  if (clip.declared)
+    playDeclared();
+  else
+    play(clip.src, clip.projection || null, clip.caption);
+}
+
+function addButtons(container, entries) {
+  entries.forEach(({ label, values }) => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.addEventListener("click", () => aim(values));
+    container.appendChild(button);
+  });
+}
+
+addButtons(document.getElementById("aims"), AIMS);
+addButtons(document.getElementById("nudges"), NUDGES);
+addButtons(document.getElementById("lives"), LIVES);
+
 document.getElementById("fsElement").addEventListener("click", () => mount.requestFullscreen());
 document.getElementById("fsNative").addEventListener("click", () => {
-  if (!video) {
-    expect.innerHTML = "<b>Native fullscreen:</b> load a clip first.";
+  if (!video)
     return;
-  }
   try {
     video.webkitEnterFullscreen();
   } catch (error) {
-    expect.innerHTML = `<b>Native fullscreen rejected:</b> ${error.name} — supportsFullscreen = ${video.webkitSupportsFullscreen}`;
+    caption.innerHTML = `<b>Native fullscreen rejected:</b> ${error.name} — supportsFullscreen = ${video.webkitSupportsFullscreen}`;
   }
 });
 
 projectionSelect.addEventListener("change", playDeclared);
-
-const aims = document.getElementById("aims");
-AIMS.forEach(({ label, values }) => {
-  const button = document.createElement("button");
-  button.textContent = label;
-  button.addEventListener("click", () => aim(values));
-  aims.appendChild(button);
-});
-
-const lives = document.getElementById("lives");
-LIVES.forEach(({ label, values }) => {
-  const button = document.createElement("button");
-  button.textContent = label;
-  button.addEventListener("click", () => aim(values));
-  lives.appendChild(button);
-});
-
-const nudges = document.getElementById("nudges");
-NUDGES.forEach(({ label, values }) => {
-  const button = document.createElement("button");
-  button.textContent = label;
-  button.addEventListener("click", () => aim(values));
-  nudges.appendChild(button);
-});
-
-function select(clip, btn) {
-  [...tabs.children].forEach(b => b.classList.toggle("sel", b === btn));
-  declaredPanel.hidden = !clip.declared;
-  if (clip.declared)
-    playDeclared();
-  else
-    play(clip.src, clip.projection || null, clip.expect);
-}
 
 CLIPS.forEach((clip, i) => {
   const btn = document.createElement("button");
